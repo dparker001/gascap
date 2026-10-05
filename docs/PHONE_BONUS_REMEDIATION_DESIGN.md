@@ -7,6 +7,8 @@
 - **Rev 2** `cdf89ab`: ChatGPT "PASS WITH CONDITIONS — do not implement".
 - **Rev 3** (this doc): resolves R1–R4 round 2 and is reconciled with `docs/reviews/2026-10-05-monthly-drawing-integrity-emergency-review.md` (D7/D8).
 
+> **Rev 3 delta (2026-10-05, after ChatGPT round 3):** the period model in §2 below is **withdrawn**. Phone bonus accounting now uses the D7 immutable credit ledger: the grant is `EntryCredit{phone_verification, 25, sourceKey 'phone_verification:<userId>'}`. `phoneBonusEntries` is retired (dual-write only), the grant-marker columns become optional, and the 4 legacy OTP users get a 0-amount marker credit. See `docs/reviews/2026-10-05-drawing-integrity-rev2.md` §3. WS-3 is sequenced after the ledger (WS-2b).
+
 **Retained, agreed in principle:**
 - +25 after successful OTP, once per account;
 - permanent grant marker;
