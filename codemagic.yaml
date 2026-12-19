@@ -38,6 +38,11 @@ workflows:
       - name: Install npm dependencies
         script: npm ci
 
+      - name: Turn off WebView debugging for this release build
+        # docs/NATIVE_HARDENING_REVIEW.md #1 (Option B). Patches only this CI
+        # checkout's capacitor.config.json before cap add/sync; fails closed.
+        script: node scripts/release-webview-debug-off.mjs
+
       - name: Generate the iOS project (Capacitor)
         script: |
           # Always regenerate ios/ from scratch so the Podfile reflects the
@@ -257,6 +262,11 @@ workflows:
     scripts:
       - name: Install npm dependencies
         script: npm ci
+
+      - name: Turn off WebView debugging for this release build
+        # docs/NATIVE_HARDENING_REVIEW.md #1 (Option B). Patches only this CI
+        # checkout's capacitor.config.json before cap sync; fails closed.
+        script: node scripts/release-webview-debug-off.mjs
 
       - name: Sync Capacitor Android
         script: npx cap sync android
