@@ -1,8 +1,9 @@
 # Native (Capacitor) production hardening review
 
-**Status: CURRENT (review) / PLANNED (changes).** Hardening sprint 1,
-2026-08-18. **No settings were changed.** Per the sprint decision, this is a
-documented recommendation only.
+**Status: CURRENT.** Review written in hardening sprint 1 (2026-08-18).
+Finding #1 **IMPLEMENTED 2026-12-19** (Phase 0, branch
+`hardening/native-release-config`) as Option B below; Android app-data backup
+turned off the same day (finding #6). Findings #2–#5 unchanged.
 
 ---
 
@@ -69,7 +70,7 @@ HTTPS enforced. Keep.
 Explicit and narrow. `*.gascap.app` is a wildcard over an owned domain, which
 is acceptable; it should not grow to include third parties.
 
-## Proposed change for #1 (not implemented)
+## Change for #1 — IMPLEMENTED 2026-12-19 (Option B)
 
 `capacitor.config.json` is static and committed. Two options:
 
@@ -93,6 +94,26 @@ change, and trivially revertible.
 **Recommendation: Option B first.** It is one workflow step, reversible, and
 does not risk the config being unreadable to a build that currently works.
 Verify on a TestFlight build before a public release.
+
+**Implemented:** `scripts/release-webview-debug-off.mjs` runs in both Codemagic
+release workflows (`ios-capacitor`, `android-capacitor`) right after `npm ci`
+and before `npx cap add/sync`. It sets both flags to `false` in the CI checkout
+only, re-reads the file and exits 1 unless both are off. The committed
+`capacitor.config.json` still has debugging on for local builds.
+`__tests__/nativeReleaseHardening.test.ts` locks the step order and the script
+behaviour.
+
+### 6. `android:allowBackup="true"` — Android · **changed to false (2026-12-19)**
+
+Android's backup let the OS copy the app's WebView data (cookies, local
+storage, so the signed-in session) into device and cloud backups and restore it
+onto another device. Now `false`. Effect: after a reinstall or a phone
+migration the user signs in again; no GasCap data is lost because it all lives
+on the server. Takes effect with the next Play Store build.
+
+`POST_NOTIFICATIONS` (Android 13+) needs no manifest change: the
+`@capacitor/local-notifications` plugin declares it and Gradle merges it into
+the app manifest.
 
 ## Verification required before any of this ships
 
