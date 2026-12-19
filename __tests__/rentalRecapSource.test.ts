@@ -69,7 +69,9 @@ describe('GET /api/rental-sessions — history recap data', () => {
     ]);
     const body = await list('completed');
     expect(fillupFindMany).toHaveBeenCalledTimes(1);
-    expect(fillupFindMany.mock.calls[0][0]).toMatchObject({ where: { rentalSessionId: { in: ['rs-a', 'rs-b'] } } });
+    // Both ownership predicates (review round 2): the signed-in user's id AND
+    // the owned session ids — never the loose rentalSessionId link alone.
+    expect(fillupFindMany.mock.calls[0][0].where).toEqual({ userId: 'u1', rentalSessionId: { in: ['rs-a', 'rs-b'] } });
     expect(body.fillupsBySession['rs-a']).toHaveLength(2);
     expect(body.fillupsBySession['rs-b']).toBeUndefined();
   });

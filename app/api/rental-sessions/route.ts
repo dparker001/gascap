@@ -30,12 +30,17 @@ export async function GET(req: NextRequest) {
   // Rental History recap (2026-10-02): post-Phase-3A refuels live only in
   // canonical Fillup rows, so the history list needs them to show gallons /
   // spend / savings. ONE batched query for every listed session (no N+1),
-  // only the four fields the recap uses, scoped to sessions already proven
-  // to belong to this user by getRentalSessionsForUser().
+  // only the four fields the recap uses.
+  //
+  // Ownership is enforced on BOTH sides (review round 2): the session ids
+  // come from getRentalSessionsForUser(userId), AND each Fillup must itself
+  // carry this userId. Fillup.rentalSessionId is a loose link with no DB
+  // foreign key, so the read must not trust it alone — a mis-associated row
+  // belonging to another user can never contribute to this user's recap.
   const ids = sessions.map((s) => s.id);
   const rows = ids.length
     ? await prisma.fillup.findMany({
-        where:  { rentalSessionId: { in: ids } },
+        where:  { userId, rentalSessionId: { in: ids } },
         select: { rentalSessionId: true, gallonsPumped: true, totalCost: true, pricePerGallon: true },
       })
     : [];
