@@ -8,7 +8,7 @@ locally** — a cloud Mac (Codemagic) builds, signs, and uploads to TestFlight.
 ## ✅ IMPLEMENTATION STATUS (updated Jun 9 2026) — branch `ios-capacitor`
 
 **Build 1 (native shell → TestFlight) is scaffolded and committed.** What's in the repo now:
-- `capacitor.config.json` — Capacitor 6, loads `https://www.gascap.app/?native=ios`, green splash.
+- `capacitor.config.json` — Capacitor 8 (upgraded from 6 on 2026-12-19), loads `https://www.gascap.app/?native=ios`, green splash.
 - `codemagic.yaml` — workflow `ios-capacitor`: generates `ios/` in CI, signs via App Store
   Connect API key integration, builds the IPA, uploads to TestFlight (no auto App-Store-submit).
 - Capacitor deps added to `package.json` (`@capacitor/core`, `/app`, `/splash-screen`, `/cli`, `/ios`).

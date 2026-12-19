@@ -262,7 +262,7 @@ Reuse the existing cron tiers. Optional additions:
 1. **Hit rate is unknown.** Google Calendar may not contain rentals at all, which would make C3 low-value for Gmail users. C0 decides.
 2. **App Store / Play rejection** for full calendar access. Mitigate with a narrow purpose, an explainer, and review notes.
 3. **Remote-code exposure** of calendar data. Native filtering plus the debug-flag fix are preconditions.
-4. **Capacitor 6 is ageing.** The official plugin needs 8. A Capacitor upgrade is a separate future workstream; the custom scanner avoids depending on it.
+4. **Capacitor 6 is ageing.** The official plugin needs 8. A Capacitor upgrade is a separate future workstream; the custom scanner avoids depending on it. *(Update 2026-12-19: the Capacitor 8 upgrade is in progress on `feat/capacitor-8-upgrade`.)*
 5. **Native branch drift.** `main`'s `codemagic.yaml` lags `ios-capacitor`. iOS version bumps are manual (they have failed builds before).
 6. **Old binaries** run the new web code. The feature must be hidden when the plugin is unavailable.
 7. **Calendar formats change.** The extractor must degrade to "fields missing", never to wrong values.
