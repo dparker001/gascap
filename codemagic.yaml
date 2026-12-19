@@ -31,7 +31,7 @@ workflows:
         XCODE_SCHEME: "App"
         BUNDLE_ID: "app.gascap.ios"
         APP_APPLE_ID: "6761315915"   # numeric App Store Connect app id (for build-number lookup)
-      node: 20
+      node: 22
       xcode: latest
       cocoapods: default
     scripts:
@@ -257,8 +257,8 @@ workflows:
         PACKAGE_NAME: "app.gascap.mobile"
         CM_KEY_ALIAS: "my-key-alias"
         CM_KEYSTORE_PATH: "/tmp/signing.keystore"
-      node: 20
-      java: 17
+      node: 22
+      java: 21
     scripts:
       - name: Install npm dependencies
         script: npm ci
@@ -279,9 +279,11 @@ workflows:
           # Use Codemagic's ever-incrementing BUILD_NUMBER as versionCode so we
           # never reuse a version code across Play Store uploads.
           VCODE=${BUILD_NUMBER:-10}
-          /usr/bin/perl -pi -e "s/versionCode [0-9]+/versionCode $VCODE/" android/app/build.gradle
-          /usr/bin/perl -pi -e "s/versionName \"[^\"]+\"/versionName \"1.2.$VCODE\"/" android/app/build.gradle
+          /usr/bin/perl -pi -e "s/versionCode(\s*=)?\s*[0-9]+/versionCode = $VCODE/" android/app/build.gradle
+          /usr/bin/perl -pi -e "s/versionName(\s*=)?\s*\"[^\"]+\"/versionName = \"1.2.$VCODE\"/" android/app/build.gradle
           echo "Set versionCode=$VCODE"
+          # Fail closed if the pattern stopped matching (Capacitor 8 uses `versionCode = N`).
+          grep -q "versionCode = $VCODE$" android/app/build.gradle || { echo "versionCode not set"; exit 1; }
 
       - name: Prepare keystore
         script: |
